@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { 
   Plane, Globe, FileCheck, Briefcase, ShieldCheck, Hotel, Phone, Mail, 
-  Instagram, Send, CheckCircle2, X, Copy, ExternalLink, MessageSquare, Compass, Star, UserCheck, Award, HeartHandshake
+  Instagram, Send, CheckCircle2, X, ExternalLink, MessageSquare, Star, UserCheck, Award, HeartHandshake
 } from 'lucide-react';
 import { reviewsData, Review } from '@/data/reviews';
 
@@ -20,7 +20,6 @@ export default function LandingPage() {
 
   const [loading, setLoading] = useState(false);
   const [successResponse, setSuccessResponse] = useState<any>(null);
-  const [copiedCsv, setCopiedCsv] = useState(false);
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -37,12 +36,10 @@ export default function LandingPage() {
 
     setLoading(true);
 
-    // Direct WhatsApp message containing all actual entered details
     const waText = `Hi Ekta Mehta, I am interested in travel services with Yashi Travels!%0A%0A*Name:* ${encodeURIComponent(formData.fullName)}%0A*Phone:* ${encodeURIComponent(formData.phone)}%0A*Email:* ${encodeURIComponent(formData.email || 'N/A')}%0A*Service:* ${encodeURIComponent(formData.service)}%0A*Destination:* ${encodeURIComponent(formData.destination || 'N/A')}%0A*Travel Date:* ${encodeURIComponent(formData.travelDate || 'N/A')}%0A*Message/Details:* ${encodeURIComponent(formData.message || 'None')}`;
     
     const waUrl = `https://wa.me/919409438186?text=${waText}`;
 
-    // Open WhatsApp directly without extra confirmation
     window.open(waUrl, '_blank');
 
     try {
@@ -54,7 +51,7 @@ export default function LandingPage() {
 
       const result = await res.json();
       if (res.ok) {
-        setSuccessResponse(result);
+        setSuccessResponse({ ...result, waUrl });
         setFormData({
           fullName: '',
           phone: '',
@@ -72,12 +69,6 @@ export default function LandingPage() {
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedCsv(true);
-    setTimeout(() => setCopiedCsv(false), 2500);
-  };
-
   return (
     <div className="min-h-screen bg-brand-sand font-sans text-brand-dark flex flex-col selection:bg-brand-gold selection:text-white">
       
@@ -86,11 +77,11 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           
           <a href="#" className="flex items-center space-x-3 group">
-            <div className="relative w-44 h-14 overflow-hidden flex items-center justify-start">
+            <div className="h-11 sm:h-12 w-auto flex items-center">
               <img 
-                src="/logo.svg" 
+                src="/logo.jpg" 
                 alt="Yashi Travels Logo" 
-                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+                className="h-full w-auto object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
               />
             </div>
           </a>
@@ -130,12 +121,14 @@ export default function LandingPage() {
       <section className="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-28 map-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           
-          <div className="max-w-md mx-auto mb-6 px-4">
-            <img 
-              src="/logo.svg" 
-              alt="Yashi Travels Banner Logo" 
-              className="w-full h-auto max-h-48 object-contain mx-auto filter drop-shadow-md"
-            />
+          <div className="max-w-md mx-auto mb-6 px-4 flex justify-center">
+            <div className="relative group">
+              <img 
+                src="/logo.jpg" 
+                alt="Yashi Travels Banner Logo" 
+                className="w-full max-w-sm sm:max-w-md h-auto object-contain mix-blend-multiply filter drop-shadow-md group-hover:scale-102 transition-transform duration-300"
+              />
+            </div>
           </div>
 
           <div className="inline-flex items-center space-x-2 bg-white/90 border border-brand-teal/20 px-4 py-1.5 rounded-full shadow-sm mb-6">
@@ -352,19 +345,19 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* ABOUT US SECTION (#about) */}
+      {/* ABOUT US SECTION */}
       <section id="about" className="py-20 bg-white border-t border-brand-teal/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             
             <div className="lg:col-span-5 text-center">
-              <div className="bg-gradient-to-tr from-brand-teal/10 via-brand-gold/10 to-brand-sand p-8 rounded-3xl border border-brand-teal/20 relative shadow-sm">
+              <div className="p-8 rounded-3xl relative shadow-sm flex flex-col items-center">
                 <img 
-                  src="/logo.svg" 
+                  src="/logo.jpg" 
                   alt="Yashi Travels Official Logo" 
-                  className="w-full max-w-xs h-auto mx-auto object-contain mb-6 filter drop-shadow"
+                  className="w-full max-w-xs h-auto object-contain mb-6 mix-blend-multiply filter drop-shadow"
                 />
-                <div className="bg-white p-4 rounded-2xl border text-center shadow-sm">
+                <div className="bg-brand-sand p-4 rounded-2xl border text-center shadow-sm w-full">
                   <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block">Founder & Proprietor</span>
                   <h3 className="text-xl font-bold text-brand-dark mt-1">EKTA MEHTA</h3>
                   <p className="text-xs text-gray-500 mt-0.5">Personalized Travel Management</p>
@@ -406,7 +399,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* CONTACT & INQUIRY FORM SECTION (#contact) */}
+      {/* CONTACT & INQUIRY FORM SECTION */}
       <section id="contact" className="py-20 bg-brand-sand border-t border-brand-teal/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -612,46 +605,41 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* SUCCESS MODAL & EXCEL COPY ROW */}
+      {/* ENHANCED ELEGANT SUCCESS MODAL */}
       {successResponse && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl relative text-center animate-in fade-in zoom-in duration-200">
             
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
-            <h3 className="text-2xl font-serif-luxury font-bold text-center text-brand-dark mb-2">
+            <h3 className="text-2xl font-serif-luxury font-bold text-brand-dark mb-2">
               Inquiry Sent To WhatsApp!
             </h3>
-            <p className="text-sm text-gray-600 text-center mb-6">
-              WhatsApp has been opened with your complete details. Your inquiry was also automatically saved for Excel tracking.
+            
+            <p className="text-sm text-gray-600 leading-relaxed mb-6">
+              Thank you for reaching out to <strong className="text-brand-dark font-semibold">Yashi Travels</strong>! We have opened WhatsApp with your filled inquiry details so you can send them directly to <strong className="text-brand-teal font-semibold">Ekta Mehta</strong>. Our team will review your requirements and respond promptly.
             </p>
 
-            <div className="border-t pt-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                  Excel / Google Sheets Copy Row
-                </span>
-                <button 
-                  onClick={() => copyToClipboard(successResponse.data.excelCsvRow)}
-                  className="text-xs text-brand-teal font-semibold flex items-center space-x-1 hover:underline"
-                >
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>{copiedCsv ? 'Copied!' : 'Copy Row for Excel'}</span>
-                </button>
-              </div>
-              <div className="bg-gray-100 p-2.5 rounded-xl border text-[11px] text-gray-600 font-mono break-all max-h-24 overflow-y-auto">
-                {successResponse.data.excelCsvRow}
-              </div>
-            </div>
+            <div className="space-y-3">
+              <a 
+                href={successResponse.waUrl}
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3.5 rounded-xl font-semibold text-xs uppercase tracking-wider flex items-center justify-center space-x-2 transition-all shadow"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Re-open WhatsApp Chat</span>
+              </a>
 
-            <button 
-              onClick={() => setSuccessResponse(null)}
-              className="mt-6 w-full btn-gold py-3 rounded-xl font-semibold text-xs uppercase tracking-wider"
-            >
-              Close Window
-            </button>
+              <button 
+                onClick={() => setSuccessResponse(null)}
+                className="w-full bg-brand-sand hover:bg-gray-200 text-gray-700 py-3 rounded-xl font-semibold text-xs uppercase tracking-wider transition-colors border"
+              >
+                Done / Close
+              </button>
+            </div>
 
           </div>
         </div>
@@ -662,11 +650,11 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
             <div className="md:col-span-2">
-              <div className="w-48 h-16 mb-4">
+              <div className="h-16 mb-4 flex items-center">
                 <img 
-                  src="/logo.svg" 
+                  src="/logo.jpg" 
                   alt="Yashi Travels Footer Logo" 
-                  className="w-full h-full object-contain filter invert brightness-200"
+                  className="h-full w-auto object-contain mix-blend-screen"
                 />
               </div>
               <p className="text-xs text-gray-400 max-w-md leading-relaxed font-light mb-6">
