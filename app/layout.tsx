@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yashi-travels.vercel.app';
@@ -57,6 +58,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased text-brand-dark bg-brand-sand min-h-screen flex flex-col">
         {children}
+        <Analytics />
       </body>
     </html>
   );
