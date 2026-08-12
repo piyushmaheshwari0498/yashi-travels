@@ -1,31 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import { 
-  Plane, 
-  Globe, 
-  FileCheck, 
-  Briefcase, 
-  ShieldCheck, 
-  Hotel, 
-  Phone, 
-  Mail, 
-  Instagram, 
-  Send, 
-  CheckCircle2, 
-  X, 
-  Copy, 
-  ExternalLink,
-  MessageSquare,
-  Compass,
-  Star,
-  UserCheck
+  Plane, Globe, FileCheck, Briefcase, ShieldCheck, Hotel, Phone, Mail, 
+  Instagram, Send, CheckCircle2, X, Copy, ExternalLink, MessageSquare, Compass, Star, UserCheck, Award, HeartHandshake
 } from 'lucide-react';
 import { reviewsData, Review } from '@/data/reviews';
 
 export default function LandingPage() {
-  // Form State
   const [formData, setFormData] = useState({
     fullName: '',
     phone: '',
@@ -39,8 +21,6 @@ export default function LandingPage() {
   const [loading, setLoading] = useState(false);
   const [successResponse, setSuccessResponse] = useState<any>(null);
   const [copiedCsv, setCopiedCsv] = useState(false);
-
-  // Review Modal State
   const [selectedReview, setSelectedReview] = useState<Review | null>(null);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -49,7 +29,21 @@ export default function LandingPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!formData.fullName.trim() || !formData.phone.trim()) {
+      alert('Please fill in your Full Name and Mobile/WhatsApp Number.');
+      return;
+    }
+
     setLoading(true);
+
+    // Direct WhatsApp message containing all actual entered details
+    const waText = `Hi Ekta Mehta, I am interested in travel services with Yashi Travels!%0A%0A*Name:* ${encodeURIComponent(formData.fullName)}%0A*Phone:* ${encodeURIComponent(formData.phone)}%0A*Email:* ${encodeURIComponent(formData.email || 'N/A')}%0A*Service:* ${encodeURIComponent(formData.service)}%0A*Destination:* ${encodeURIComponent(formData.destination || 'N/A')}%0A*Travel Date:* ${encodeURIComponent(formData.travelDate || 'N/A')}%0A*Message/Details:* ${encodeURIComponent(formData.message || 'None')}`;
+    
+    const waUrl = `https://wa.me/919409438186?text=${waText}`;
+
+    // Open WhatsApp directly without extra confirmation
+    window.open(waUrl, '_blank');
 
     try {
       const res = await fetch('/api/contact', {
@@ -70,12 +64,9 @@ export default function LandingPage() {
           travelDate: '',
           message: ''
         });
-      } else {
-        alert(result.error || 'Failed to send inquiry. Please try again or WhatsApp us directly.');
       }
     } catch (err) {
-      console.error(err);
-      alert('Error connecting to server. Please try again or contact us on WhatsApp.');
+      console.error('Error logging lead:', err);
     } finally {
       setLoading(false);
     }
@@ -87,35 +78,23 @@ export default function LandingPage() {
     setTimeout(() => setCopiedCsv(false), 2500);
   };
 
-  const generateWhatsAppLink = () => {
-    const text = `Hi Ekta Mehta, I am interested in travel services with Yashi Travels!%0A%0A*Name:* ${formData.fullName || 'Inquirer'}%0A*Service:* ${formData.service}%0A*Destination:* ${formData.destination || 'N/A'}%0A*Travel Date:* ${formData.travelDate || 'N/A'}%0A*Phone:* ${formData.phone || 'N/A'}`;
-    return `https://wa.me/919409438186?text=${text}`;
-  };
-
   return (
     <div className="min-h-screen bg-brand-sand font-sans text-brand-dark flex flex-col selection:bg-brand-gold selection:text-white">
       
-      {/* GLASS NAVIGATION BAR */}
+      {/* NAVIGATION BAR */}
       <header className="sticky top-0 z-40 glass-nav transition-all duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          {/* Logo Branding */}
+          
           <a href="#" className="flex items-center space-x-3 group">
-            <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-teal via-teal-500 to-brand-gold p-0.5 shadow-md group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
-                <Compass className="w-6 h-6 text-brand-teal" />
-              </div>
-            </div>
-            <div>
-              <span className="font-script text-3xl sm:text-4xl text-brand-teal leading-none block font-bold drop-shadow-sm">
-                Yashi Travels
-              </span>
-              <span className="text-[10px] tracking-widest uppercase font-semibold text-brand-gold block -mt-1">
-                By Ekta Mehta
-              </span>
+            <div className="relative w-44 h-14 overflow-hidden flex items-center justify-start">
+              <img 
+                src="/logo.svg" 
+                alt="Yashi Travels Logo" 
+                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-300"
+              />
             </div>
           </a>
 
-          {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8 text-sm font-medium">
             <a href="#services" className="hover:text-brand-teal transition-colors">Services</a>
             <a href="#reviews" className="hover:text-brand-teal transition-colors flex items-center space-x-1">
@@ -126,7 +105,6 @@ export default function LandingPage() {
             <a href="#contact" className="hover:text-brand-teal transition-colors">Contact</a>
           </nav>
 
-          {/* Quick CTA Buttons */}
           <div className="flex items-center space-x-3">
             <a 
               href="https://wa.me/919409438186" 
@@ -138,43 +116,46 @@ export default function LandingPage() {
               <span>WhatsApp Us</span>
             </a>
             <a 
-              href="#inquire-form" 
+              href="#contact" 
               className="btn-gold px-4 sm:px-5 py-2.5 rounded-full text-xs font-semibold uppercase tracking-wider shadow"
             >
               Get Quote
             </a>
           </div>
+
         </div>
       </header>
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden pt-12 pb-20 md:pt-20 md:pb-32 map-bg">
-        {/* Background Decorative Elements */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-brand-teal/5 rounded-full blur-3xl -z-10"></div>
-        <div className="absolute bottom-0 right-10 w-96 h-96 bg-brand-gold/10 rounded-full blur-3xl -z-10"></div>
-
+      <section className="relative overflow-hidden pt-10 pb-16 md:pt-16 md:pb-28 map-bg">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           
-          {/* Logo Badge Overlay */}
-          <div className="inline-flex items-center space-x-2 bg-white/80 backdrop-blur-md border border-brand-teal/20 px-4 py-1.5 rounded-full shadow-sm mb-6">
-            <Globe className="w-4 h-4 text-brand-teal animate-spin-slow" />
+          <div className="max-w-md mx-auto mb-6 px-4">
+            <img 
+              src="/logo.svg" 
+              alt="Yashi Travels Banner Logo" 
+              className="w-full h-auto max-h-48 object-contain mx-auto filter drop-shadow-md"
+            />
+          </div>
+
+          <div className="inline-flex items-center space-x-2 bg-white/90 border border-brand-teal/20 px-4 py-1.5 rounded-full shadow-sm mb-6">
+            <Globe className="w-4 h-4 text-brand-teal" />
             <span className="text-xs font-semibold text-brand-teal uppercase tracking-widest">
               Passport • Visa • Flights • Packages • Hotels
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif-luxury font-bold text-brand-dark tracking-tight leading-tight max-w-4xl mx-auto">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-serif-luxury font-bold text-brand-dark tracking-tight leading-tight max-w-4xl mx-auto">
             Crafting Extraordinary Travels With <span className="text-brand-teal italic font-normal">Personal Care</span>
           </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-gray-600 max-w-2xl mx-auto font-light leading-relaxed">
-            Welcome to <strong className="text-brand-dark font-medium">Yashi Travels</strong>, managed personally by <strong className="text-brand-teal font-medium">Ekta Mehta</strong>. We make international & domestic holidays, passport filings, visas, and flight bookings seamless and memorable.
+          <p className="mt-6 text-base sm:text-lg text-gray-600 max-w-2xl mx-auto font-light leading-relaxed">
+            Welcome to <strong className="text-brand-dark font-medium">Yashi Travels</strong>, managed personally by <strong className="text-brand-teal font-medium">Ekta Mehta</strong>. We specialize in hassle-free visa processing, fast-track passport filings, customized domestic & international holidays, and flight bookings.
           </p>
 
-          {/* Action CTAs */}
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a 
-              href="#inquire-form" 
+              href="#contact" 
               className="w-full sm:w-auto btn-gold px-8 py-4 rounded-full font-medium text-sm tracking-wide shadow-lg flex items-center justify-center space-x-2"
             >
               <span>Plan Your Trip Now</span>
@@ -189,26 +170,6 @@ export default function LandingPage() {
             </a>
           </div>
 
-          {/* Quick Info Badges */}
-          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <div className="bg-white/70 backdrop-blur p-4 rounded-2xl border border-gray-200/60 shadow-sm text-center">
-              <span className="text-2xl font-bold text-brand-teal block">100%</span>
-              <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mt-1 block">Visa Assistance</span>
-            </div>
-            <div className="bg-white/70 backdrop-blur p-4 rounded-2xl border border-gray-200/60 shadow-sm text-center">
-              <span className="text-2xl font-bold text-brand-gold block">Fast</span>
-              <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mt-1 block">Passport Support</span>
-            </div>
-            <div className="bg-white/70 backdrop-blur p-4 rounded-2xl border border-gray-200/60 shadow-sm text-center">
-              <span className="text-2xl font-bold text-brand-teal block">Best Rate</span>
-              <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mt-1 block">Flights & Hotels</span>
-            </div>
-            <div className="bg-white/70 backdrop-blur p-4 rounded-2xl border border-gray-200/60 shadow-sm text-center">
-              <span className="text-2xl font-bold text-brand-gold block">5★ Rated</span>
-              <span className="text-xs text-gray-500 font-medium uppercase tracking-wider mt-1 block">Instagram Reviews</span>
-            </div>
-          </div>
-
         </div>
       </section>
 
@@ -217,87 +178,79 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-2xl mx-auto mb-16">
-            <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block mb-2">Our Core Expertise</span>
+            <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block mb-2">Our Core Services</span>
             <h2 className="text-3xl sm:text-4xl font-serif-luxury font-bold text-brand-dark">
-              Comprehensive Travel & Documentation Services
+              Comprehensive Travel & Documentation Solutions
             </h2>
             <div className="w-16 h-1 bg-gradient-to-r from-brand-teal to-brand-gold mx-auto mt-4 rounded-full"></div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            
-            {/* Service 1: Passport Making */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-teal/15 hover:border-brand-teal hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-teal-light text-brand-teal flex items-center justify-center mb-6 group-hover:bg-brand-teal group-hover:text-white transition-colors">
                 <FileCheck className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Passport Making & Renewal</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Complete guidance for fresh passport applications, renewals, address changes, and urgent Tatkal filings with error-free documentation.
+                Complete documentation guidance for fresh passports, renewals, address changes, and Tatkal applications with zero hassle.
               </p>
             </div>
 
-            {/* Service 2: Visa Services */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-gold/20 hover:border-brand-gold hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-gold-light text-brand-gold-dark flex items-center justify-center mb-6 group-hover:bg-brand-gold group-hover:text-white transition-colors">
                 <Globe className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Visa Assistance</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Hassle-free tourist, business, and visit visas for Dubai, Schengen countries, USA, UK, Southeast Asia, Australia, and worldwide.
+                Expert visa filing & processing for Dubai, Schengen countries, USA, UK, Southeast Asia, Australia, and worldwide destinations.
               </p>
             </div>
 
-            {/* Service 3: Flights */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-teal/15 hover:border-brand-teal hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-teal-light text-brand-teal flex items-center justify-center mb-6 group-hover:bg-brand-teal group-hover:text-white transition-colors">
                 <Plane className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Domestic & International Flights</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Exclusive flight deals with flexible baggage allowances, seat selection, and instant ticket issue for domestic & international routes.
+                Best fare flight bookings, group deals, extra baggage assistance, and instant seat selection for domestic & international trips.
               </p>
             </div>
 
-            {/* Service 4: Customized Travel Packages */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-gold/20 hover:border-brand-gold hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-gold-light text-brand-gold-dark flex items-center justify-center mb-6 group-hover:bg-brand-gold group-hover:text-white transition-colors">
                 <Briefcase className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Customized Travel Packages</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Handcrafted holiday itineraries tailored to your budget—honeymoons, family vacations, adventure trips, and corporate retreats.
+                Handcrafted itineraries tailored to your dates & budget—honeymoons, family vacations, adventure trips, and luxury getaways.
               </p>
             </div>
 
-            {/* Service 5: Travel Insurance */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-teal/15 hover:border-brand-teal hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-teal-light text-brand-teal flex items-center justify-center mb-6 group-hover:bg-brand-teal group-hover:text-white transition-colors">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Travel Insurance</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Comprehensive overseas medical, baggage loss, flight cancellation, and emergency travel insurance coverage for complete peace of mind.
+                Comprehensive overseas medical insurance, luggage loss protection, flight delay, and trip cancellation coverage.
               </p>
             </div>
 
-            {/* Service 6: Hotel Recommendation & Booking */}
             <div className="p-8 rounded-3xl bg-brand-sand/60 border border-brand-gold/20 hover:border-brand-gold hover:shadow-xl transition-all duration-300 group">
               <div className="w-14 h-14 rounded-2xl bg-brand-gold-light text-brand-gold-dark flex items-center justify-center mb-6 group-hover:bg-brand-gold group-hover:text-white transition-colors">
                 <Hotel className="w-7 h-7" />
               </div>
               <h3 className="text-xl font-bold text-brand-dark mb-3">Hotel Recommendation & Booking</h3>
               <p className="text-sm text-gray-600 leading-relaxed font-light">
-                Handpicked 3-star to 5-star luxury resorts, beachfront villas, boutique stays, and budget-friendly hotels with verified reviews.
+                Handpicked 3-star to 5-star luxury resorts, boutique stays, beachfront villas, and budget stays worldwide.
               </p>
             </div>
-
           </div>
 
         </div>
       </section>
 
-      {/* REVIEWS SECTION (INSTAGRAM SCREENSHOTS GALLERY) */}
+      {/* REVIEWS SECTION */}
       <section id="reviews" className="py-20 bg-brand-sand">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -322,7 +275,6 @@ export default function LandingPage() {
             </a>
           </div>
 
-          {/* Grid of Reviews */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {reviewsData.map((review) => (
               <div 
@@ -330,29 +282,21 @@ export default function LandingPage() {
                 onClick={() => setSelectedReview(review)}
                 className="bg-white rounded-2xl overflow-hidden border border-gray-200/80 hover:border-brand-teal/40 hover:shadow-xl transition-all duration-300 cursor-pointer flex flex-col group"
               >
-                {/* Screenshot Container */}
                 <div className="relative h-64 w-full bg-gray-100 overflow-hidden">
                   <img 
                     src={review.screenshotUrl} 
                     alt={`Review from ${review.customerName}`}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
-                    <span className="text-white text-xs font-semibold flex items-center space-x-1">
-                      <span>Click to view screenshot</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </span>
-                  </div>
-                  <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs font-bold text-brand-teal shadow-sm flex items-center space-x-1">
+                  <div className="absolute top-3 right-3 bg-white/90 px-2.5 py-1 rounded-full text-xs font-bold text-brand-teal shadow-sm flex items-center space-x-1">
                     <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                     <span>{review.rating}.0</span>
                   </div>
                 </div>
 
-                {/* Review Details */}
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-brand-gold uppercase tracking-wider block mb-1">
+                    <span className="text-[10px] font-bold text-brand-gold uppercase block mb-1">
                       {review.tripDetails}
                     </span>
                     <h4 className="font-bold text-brand-dark text-base">{review.customerName}</h4>
@@ -365,35 +309,18 @@ export default function LandingPage() {
                       "{review.caption}"
                     </p>
                   </div>
-                  {review.date && (
-                    <span className="text-[10px] text-gray-400 font-medium mt-4 block border-t pt-2">
-                      Trip Date: {review.date}
-                    </span>
-                  )}
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Code Update Tip Notice for Website Owner */}
-          <div className="mt-10 p-4 rounded-2xl bg-white border border-brand-teal/20 text-xs text-gray-600 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-full bg-brand-teal-light text-brand-teal flex items-center justify-center shrink-0">
-                <Instagram className="w-4 h-4" />
-              </div>
-              <p>
-                <strong>Developer Note:</strong> You can easily add or replace Instagram review screenshots anytime by placing image files in <code className="bg-gray-100 px-1.5 py-0.5 rounded text-brand-teal">public/reviews/</code> and updating the array in <code className="bg-gray-100 px-1.5 py-0.5 rounded text-brand-teal">data/reviews.ts</code>.
-              </p>
-            </div>
-          </div>
-
         </div>
       </section>
 
-      {/* REVIEW LIGHTBOX MODAL */}
+      {/* LIGHTBOX MODAL */}
       {selectedReview && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl relative">
             <button 
               onClick={() => setSelectedReview(null)}
               className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-black/50 text-white hover:bg-black flex items-center justify-center transition-colors"
@@ -425,27 +352,77 @@ export default function LandingPage() {
         </div>
       )}
 
-      {/* INQUIRY & CONTACT FORM SECTION (EXCEL & EMAIL ENABLED) */}
-      <section id="inquire-form" className="py-20 bg-white border-t border-brand-teal/10">
+      {/* ABOUT US SECTION (#about) */}
+      <section id="about" className="py-20 bg-white border-t border-brand-teal/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            
+            <div className="lg:col-span-5 text-center">
+              <div className="bg-gradient-to-tr from-brand-teal/10 via-brand-gold/10 to-brand-sand p-8 rounded-3xl border border-brand-teal/20 relative shadow-sm">
+                <img 
+                  src="/logo.svg" 
+                  alt="Yashi Travels Official Logo" 
+                  className="w-full max-w-xs h-auto mx-auto object-contain mb-6 filter drop-shadow"
+                />
+                <div className="bg-white p-4 rounded-2xl border text-center shadow-sm">
+                  <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block">Founder & Proprietor</span>
+                  <h3 className="text-xl font-bold text-brand-dark mt-1">EKTA MEHTA</h3>
+                  <p className="text-xs text-gray-500 mt-0.5">Personalized Travel Management</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-6">
+              <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block">About Yashi Travels</span>
+              <h2 className="text-3xl sm:text-4xl font-serif-luxury font-bold text-brand-dark">
+                Your Trusted Partner For Unforgettable Journeys
+              </h2>
+
+              <p className="text-sm text-gray-600 leading-relaxed font-light">
+                At <strong className="text-brand-dark font-medium">Yashi Travels</strong>, we believe every trip should be seamless, stress-free, and custom-tailored to your unique preferences. Led by <strong className="text-brand-teal font-medium">Ekta Mehta</strong>, our boutique travel agency provides end-to-end guidance for passport applications, visa approvals, international flight bookings, and luxury holiday packages.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div className="flex items-start space-x-3 p-4 rounded-2xl bg-brand-sand border">
+                  <Award className="w-6 h-6 text-brand-gold shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-bold text-sm text-brand-dark">Personalized Care</h4>
+                    <p className="text-xs text-gray-500 mt-1">Direct assistance from Ekta Mehta for every step of your travel plan.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start space-x-3 p-4 rounded-2xl bg-brand-sand border">
+                  <HeartHandshake className="w-6 h-6 text-brand-teal shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="font-bold text-sm text-brand-dark">Transparent Pricing</h4>
+                    <p className="text-xs text-gray-500 mt-1">Clear guidance with no hidden charges or last-minute surprises.</p>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT & INQUIRY FORM SECTION (#contact) */}
+      <section id="contact" className="py-20 bg-brand-sand border-t border-brand-teal/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
             
-            {/* Left Column: Business Details & Contact Card */}
             <div className="lg:col-span-5 space-y-8">
               <div>
-                <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block mb-2">Let's Connect</span>
+                <span className="text-xs font-bold uppercase tracking-widest text-brand-gold block mb-2">Get In Touch</span>
                 <h2 className="text-3xl sm:text-4xl font-serif-luxury font-bold text-brand-dark">
-                  Plan Your Dream Journey With Ekta Mehta
+                  Let's Discuss Your Next Trip
                 </h2>
                 <p className="mt-4 text-sm text-gray-600 leading-relaxed font-light">
-                  Fill in your travel details to get tailored quotes for visas, flight tickets, passport assistance, or customized international vacation packages.
+                  Submit your travel requirements below to open a direct WhatsApp chat with Ekta Mehta, or call us directly.
                 </p>
               </div>
 
-              {/* Direct Business Contact Info */}
-              <div className="bg-brand-sand/80 p-6 rounded-3xl border border-brand-teal/20 space-y-6">
-                
+              <div className="bg-white p-6 rounded-3xl border border-brand-teal/20 space-y-6 shadow-sm">
                 <div className="flex items-start space-x-4">
                   <div className="w-10 h-10 rounded-2xl bg-brand-teal text-white flex items-center justify-center shrink-0 mt-1">
                     <UserCheck className="w-5 h-5" />
@@ -497,41 +474,19 @@ export default function LandingPage() {
                     </p>
                   </div>
                 </div>
-
               </div>
-
-              {/* Quick WhatsApp Banner */}
-              <div className="p-6 rounded-3xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white shadow-lg flex items-center justify-between">
-                <div>
-                  <h4 className="font-bold text-base">Prefer Instant Messaging?</h4>
-                  <p className="text-xs opacity-90 font-light mt-0.5">Chat directly with Ekta Mehta on WhatsApp</p>
-                </div>
-                <a 
-                  href="https://wa.me/919409438186" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="bg-white text-teal-800 px-4 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider hover:bg-gray-100 transition-colors shadow shrink-0"
-                >
-                  WhatsApp Now
-                </a>
-              </div>
-
             </div>
 
-            {/* Right Column: Inquiry Form */}
-            <div className="lg:col-span-7 bg-brand-sand/50 p-8 sm:p-10 rounded-3xl border border-gray-200/80 shadow-sm relative">
-              
+            <div className="lg:col-span-7 bg-white p-8 sm:p-10 rounded-3xl border border-gray-200/80 shadow-md relative">
               <h3 className="text-2xl font-serif-luxury font-bold text-brand-dark mb-2">
                 Send Travel Inquiry
               </h3>
               <p className="text-xs text-gray-500 mb-8">
-                All submissions are automatically logged and forwarded so our team can follow up with you promptly.
+                Submitting this form directly opens WhatsApp with your complete information typed out so you can send it instantly to Ekta Mehta!
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-6">
-                
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Full Name */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Full Name <span className="text-red-500">*</span>
@@ -547,7 +502,6 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  {/* Business Mobile Number */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Mobile / WhatsApp Number <span className="text-red-500">*</span>
@@ -565,7 +519,6 @@ export default function LandingPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Email */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Email Address
@@ -580,7 +533,6 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  {/* Service Selection */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Service Requested <span className="text-red-500">*</span>
@@ -602,7 +554,6 @@ export default function LandingPage() {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  {/* Destination */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Destination / Country
@@ -617,7 +568,6 @@ export default function LandingPage() {
                     />
                   </div>
 
-                  {/* Expected Travel Date */}
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                       Expected Travel Date
@@ -632,7 +582,6 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Message */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">
                     Additional Details / Specific Requirements
@@ -642,72 +591,43 @@ export default function LandingPage() {
                     rows={4}
                     value={formData.message}
                     onChange={handleInputChange}
-                    placeholder="Tell us about passenger count, budget preference, or specific dates..."
+                    placeholder="Tell us about passenger count, budget preference, or specific travel dates..."
                     className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-brand-teal focus:border-brand-teal outline-none transition-all text-sm bg-white"
                   ></textarea>
                 </div>
 
-                {/* Submit Button */}
                 <button 
                   type="submit" 
                   disabled={loading}
-                  className="w-full btn-teal py-4 rounded-xl font-semibold text-sm uppercase tracking-wider shadow-lg flex items-center justify-center space-x-2"
+                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-4 rounded-xl font-semibold text-sm uppercase tracking-wider shadow-lg flex items-center justify-center space-x-2 transition-all"
                 >
-                  {loading ? (
-                    <span>Submitting Inquiry...</span>
-                  ) : (
-                    <>
-                      <span>Submit Inquiry & Get Quote</span>
-                      <Send className="w-4 h-4" />
-                    </>
-                  )}
+                  <MessageSquare className="w-5 h-5" />
+                  <span>Send Inquiry via WhatsApp</span>
                 </button>
-
               </form>
 
             </div>
 
           </div>
-
         </div>
       </section>
 
-      {/* SUCCESS CONFIRMATION MODAL & EXCEL COPY MODAL */}
+      {/* SUCCESS MODAL & EXCEL COPY ROW */}
       {successResponse && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl relative animate-in fade-in zoom-in duration-200">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-8 shadow-2xl relative">
             
             <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
             <h3 className="text-2xl font-serif-luxury font-bold text-center text-brand-dark mb-2">
-              Inquiry Received!
+              Inquiry Sent To WhatsApp!
             </h3>
             <p className="text-sm text-gray-600 text-center mb-6">
-              Thank you! Ekta Mehta and the Yashi Travels team will review your inquiry and contact you shortly.
+              WhatsApp has been opened with your complete details. Your inquiry was also automatically saved for Excel tracking.
             </p>
 
-            {/* Quick WhatsApp Action */}
-            <div className="bg-teal-50 border border-teal-200 p-4 rounded-2xl mb-6">
-              <span className="text-xs font-bold text-teal-800 uppercase tracking-wider block mb-1">
-                Want a faster response?
-              </span>
-              <p className="text-xs text-teal-700 mb-3">
-                Send your submitted details directly to Ekta Mehta on WhatsApp with 1 click:
-              </p>
-              <a 
-                href={generateWhatsAppLink()} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full bg-teal-600 text-white py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider flex items-center justify-center space-x-2 hover:bg-teal-700 transition-colors"
-              >
-                <MessageSquare className="w-4 h-4" />
-                <span>Send to WhatsApp Now</span>
-              </a>
-            </div>
-
-            {/* Excel Row Copy Block for Business Management */}
             <div className="border-t pt-4">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-bold text-gray-500 uppercase tracking-wider">
@@ -718,7 +638,7 @@ export default function LandingPage() {
                   className="text-xs text-brand-teal font-semibold flex items-center space-x-1 hover:underline"
                 >
                   <Copy className="w-3.5 h-3.5" />
-                  <span>{copiedCsv ? 'Copied to Clipboard!' : 'Copy Row for Excel'}</span>
+                  <span>{copiedCsv ? 'Copied!' : 'Copy Row for Excel'}</span>
                 </button>
               </div>
               <div className="bg-gray-100 p-2.5 rounded-xl border text-[11px] text-gray-600 font-mono break-all max-h-24 overflow-y-auto">
@@ -740,43 +660,31 @@ export default function LandingPage() {
       {/* FOOTER */}
       <footer className="bg-brand-dark text-white pt-16 pb-12 border-t border-brand-gold/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
-            
-            {/* Col 1: Brand Info */}
             <div className="md:col-span-2">
-              <span className="font-script text-4xl text-brand-gold block font-bold mb-2">
-                Yashi Travels
-              </span>
+              <div className="w-48 h-16 mb-4">
+                <img 
+                  src="/logo.svg" 
+                  alt="Yashi Travels Footer Logo" 
+                  className="w-full h-full object-contain filter invert brightness-200"
+                />
+              </div>
               <p className="text-xs text-gray-400 max-w-md leading-relaxed font-light mb-6">
                 Your premier travel partner for hassle-free visa processing, fast-track passport making, custom domestic & international holiday packages, flight bookings, and travel insurance.
               </p>
-              <div className="flex items-center space-x-4">
-                <a href="https://instagram.com/YASHI_TRAVELS" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/10 hover:bg-pink-600 flex items-center justify-center transition-colors">
-                  <Instagram className="w-4 h-4" />
-                </a>
-                <a href="mailto:yashi.travels25@gmail.com" className="w-9 h-9 rounded-full bg-white/10 hover:bg-brand-teal flex items-center justify-center transition-colors">
-                  <Mail className="w-4 h-4" />
-                </a>
-                <a href="https://wa.me/919409438186" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/10 hover:bg-emerald-600 flex items-center justify-center transition-colors">
-                  <MessageSquare className="w-4 h-4" />
-                </a>
-              </div>
             </div>
 
-            {/* Col 2: Quick Links */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-widest text-brand-gold mb-4">Quick Links</h4>
               <ul className="space-y-2.5 text-xs text-gray-300 font-light">
                 <li><a href="#services" className="hover:text-brand-gold">Passport & Visa Services</a></li>
                 <li><a href="#services" className="hover:text-brand-gold">Flight & Hotel Bookings</a></li>
-                <li><a href="#services" className="hover:text-brand-gold">Travel Packages & Insurance</a></li>
                 <li><a href="#reviews" className="hover:text-brand-gold">Instagram Reviews</a></li>
-                <li><a href="#inquire-form" className="hover:text-brand-gold">Get a Free Quote</a></li>
+                <li><a href="#about" className="hover:text-brand-gold">About Us</a></li>
+                <li><a href="#contact" className="hover:text-brand-gold">Contact & Quote</a></li>
               </ul>
             </div>
 
-            {/* Col 3: Contact Summary */}
             <div>
               <h4 className="text-xs font-bold uppercase tracking-widest text-brand-gold mb-4">Direct Contact</h4>
               <div className="space-y-2 text-xs text-gray-300 font-light">
@@ -787,14 +695,11 @@ export default function LandingPage() {
                 <p className="text-[11px] text-brand-gold pt-2">@YASHI_TRAVELS</p>
               </div>
             </div>
-
           </div>
 
           <div className="border-t border-white/10 pt-8 flex flex-col sm:flex-row items-center justify-between text-[11px] text-gray-500">
             <p>© {new Date().getFullYear()} Yashi Travels. All rights reserved.</p>
-            <p className="mt-2 sm:mt-0">Designed for Vercel & GitHub Deployment</p>
           </div>
-
         </div>
       </footer>
 
@@ -803,13 +708,10 @@ export default function LandingPage() {
         href="https://wa.me/919409438186" 
         target="_blank" 
         rel="noopener noreferrer"
-        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-emerald-500 text-white shadow-2xl hover:bg-emerald-600 flex items-center justify-center transition-all hover:scale-110 group"
+        className="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-emerald-500 text-white shadow-2xl hover:bg-emerald-600 flex items-center justify-center transition-all hover:scale-110"
         title="Chat on WhatsApp"
       >
         <MessageSquare className="w-7 h-7" />
-        <span className="absolute right-16 bg-gray-900 text-white text-xs font-medium px-3 py-1.5 rounded-xl shadow-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
-          Chat with Ekta Mehta
-        </span>
       </a>
 
     </div>
