@@ -1,0 +1,72 @@
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground-rgb: 28, 36, 43;
+  --background-rgb: 250, 249, 245;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: rgb(var(--foreground-rgb));
+  background: rgb(var(--background-rgb));
+  font-family: 'Inter', sans-serif;
+}
+
+/* Custom script font utility matching the logo */
+.font-script {
+  font-family: 'Great Vibes', cursive;
+}
+
+.font-serif-luxury {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Glassmorphism effects */
+.glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 160, 89, 0.25);
+}
+
+.glass-nav {
+  background: rgba(250, 249, 245, 0.92);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(43, 137, 152, 0.15);
+}
+
+/* Gold shimmer button effect */
+.btn-gold {
+  background: linear-gradient(135deg, #c5a059 0%, #d4af37 50%, #b8860b 100%);
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.btn-gold:hover {
+  background: linear-gradient(135deg, #b8860b 0%, #c5a059 50%, #9e7d3b 100%);
+  box-shadow: 0 10px 20px -5px rgba(197, 160, 89, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-teal {
+  background: linear-gradient(135deg, #2b8998 0%, #1e616c 100%);
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.btn-teal:hover {
+  background: linear-gradient(135deg, #1e616c 0%, #13424a 100%);
+  box-shadow: 0 10px 20px -5px rgba(43, 137, 152, 0.4);
+  transform: translateY(-2px);
+}
+
+/* Custom map watermark overlay */
+.map-bg {
+  background-image: radial-gradient(circle at 50% 50%, rgba(43, 137, 152, 0.08) 0%, rgba(250, 249, 245, 0) 70%);
+}
